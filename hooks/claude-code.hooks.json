@@ -1,0 +1,35 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-test-guard.mjs --format claude"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-loop-guard.mjs --format claude"
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-telemetry.mjs"
+          }
+        ]
+      }
+    ]
+  }
+}

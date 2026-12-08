@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "matcher": "Write|StrReplace|Edit",
+        "command": "node LIMBAD_SCRIPTS_DIR/hook-test-guard.mjs --format cursor"
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "Write|StrReplace|Edit",
+        "command": "node LIMBAD_SCRIPTS_DIR/hook-loop-guard.mjs --format cursor"
+      },
+      {
+        "matcher": "Read",
+        "command": "node LIMBAD_SCRIPTS_DIR/hook-telemetry.mjs"
+      }
+    ]
+  }
+}

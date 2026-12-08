@@ -1,0 +1,44 @@
+{
+  "limbad-loop-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-loop-guard.mjs --format antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "limbad-test-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-test-guard.mjs --format antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "limbad-telemetry": {
+    "PostToolUse": [
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-telemetry.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

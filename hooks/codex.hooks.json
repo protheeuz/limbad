@@ -1,0 +1,35 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-test-guard.mjs --format codex"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-loop-guard.mjs --format codex"
+          }
+        ]
+      },
+      {
+        "matcher": "read_file|shell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node LIMBAD_SCRIPTS_DIR/hook-telemetry.mjs"
+          }
+        ]
+      }
+    ]
+  }
+}

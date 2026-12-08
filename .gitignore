@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+.limbad-telemetry.jsonl
+TASKS.md
+*.log
+/tmp/

@@ -1,0 +1,17 @@
+{
+  "name": "limbad",
+  "version": "0.2.0",
+  "description": "Portable cross-harness engineering skills, playbooks, templates, and opt-in hooks for AI coding agents.",
+  "author": {
+    "name": "Limbad Contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "harness-engineering",
+    "skills",
+    "workflow",
+    "verification",
+    "testing"
+  ],
+  "skills": "./skills/"
+}

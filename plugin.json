@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "limbad",
+  "displayName": "Limbad",
+  "version": "0.2.0",
+  "description": "Portable cross-harness engineering skills, playbooks, templates, and opt-in hooks for AI coding agents.",
+  "author": {
+    "name": "Limbad Contributors"
+  },
+  "homepage": "https://github.com/protheeuz/limbad",
+  "repository": "https://github.com/protheeuz/limbad",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Use /limbad to plan, implement, and verify this feature.",
+    "Use /limbad to reproduce and fix this bug without weakening existing tests.",
+    "Use /limbad to run a clean-context Standards and Spec review on the current diff."
+  ],
+  "keywords": [
+    "harness-engineering",
+    "skills",
+    "workflow",
+    "verification",
+    "testing"
+  ]
+}
