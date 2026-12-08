@@ -25,7 +25,7 @@ npx skills add protheeuz/limbad
 grab a single optional skill only when you need it:
 
 ```bash
-npx skills add protheeuz/limbad --path optional-skills/security-audit
+npx skills add https://github.com/protheeuz/limbad/tree/main/optional-skills/security-audit
 ```
 
 update everything later with `npx skills update`.
@@ -42,7 +42,7 @@ in Claude Code:
 
 ```bash
 claude plugin marketplace add protheeuz/limbad
-claude plugin install limbad
+claude plugin install limbad@limbad
 ```
 
 in Cursor, install from `.cursor-plugin/marketplace.json` or run `npx skills add protheeuz/limbad`. in Gemini CLI, run `gemini extensions install https://github.com/protheeuz/limbad`.

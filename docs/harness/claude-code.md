@@ -33,12 +33,12 @@ Install through the Claude Code plugin marketplace or `npx skills`:
 
 ```bash
 claude plugin marketplace add protheeuz/limbad
-claude plugin install limbad
-# or install individual skills across agents:
+claude plugin install limbad@limbad
+# or install skills directly into .claude/skills/:
 npx skills add protheeuz/limbad
 ```
 
-Invoke workflows with `/limbad` or load any individual skill slash command such as `/grill`, `/design`, `/tdd`, or `/review`.
+Invoke workflows with `/limbad:limbad` (when installed as a plugin) or `/limbad` (when installed via `npx skills`), and individual skills such as `/grill`, `/design`, `/tdd`, or `/review`.
 
 ## Opt-in hooks
 
