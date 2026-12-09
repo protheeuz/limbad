@@ -25,7 +25,7 @@ npx skills add protheeuz/limbad
 grab a single optional skill only when you need it:
 
 ```bash
-npx skills add https://github.com/protheeuz/limbad/tree/main/optional-skills/security-audit
+npx skills add https://github.com/protheeuz/limbad/tree/main/optional-skills/triage
 ```
 
 update everything later with `npx skills update`.
@@ -143,17 +143,27 @@ fifteen everyday skills can fire on their own when the task calls for them (`ben
 </details>
 
 <details>
-<summary>five optional skills (install only when needed)</summary>
+<summary>three optional skills (install only when needed)</summary>
 
 | skill | reach for it when |
 | :--- | :--- |
 | [`triage`](./optional-skills/triage/SKILL.md) | you manage GitHub issues and external PRs and want label-driven triage with durable briefs and `.out-of-scope/` notes. |
-| [`security-audit`](./optional-skills/security-audit/SKILL.md) | you want a source-first vulnerability pass across trust boundaries and auth flows. |
-| [`extract-taste`](./optional-skills/extract-taste/SKILL.md) | you have a visual reference and want its palette, type scale, and live components extracted into code. |
 | [`handoff`](./optional-skills/handoff/SKILL.md) | you want to pack an active session into a short handoff note for a fresh agent. |
 | [`write-a-skill`](./optional-skills/write-a-skill/SKILL.md) | you are writing a new skill and want it short, direct, and compliant with `agentskills.io`. |
 
 </details>
+
+## companion skills (not vendored here)
+
+two great third-party skills pair well with limbad. install them straight from upstream so you keep their updates and licenses intact:
+
+```bash
+# source-first security audits (Cloudflare, MIT)
+npx skills add cloudflare/security-audit-skill
+
+# visual taste extraction into code canvases (Julien Thibeaut, MIT)
+npx skills add ibelick/skills -s extract-taste
+```
 
 ## why twenty skills instead of sixty?
 
@@ -193,6 +203,15 @@ node skills/campaign/scripts/decision-log.mjs --file .limbad-campaign.tsv --dige
 
 limbad is a starting point, not doctrine. run `node scripts/validate-stack.mjs` after editing any skill so broken links, oversized files, vendor model slugs, and AI filler get caught before they merge. if a rule in your repo keeps failing, run `/correct` to turn it into a type, linter, or test, then delete the prose. if you are not sure a skill still earns its place, run `/eval-harness` on a real task and cut whatever loses.
 
+## credits
+
+limbad stands on a lot of generous open work:
+
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (`@poteto`) inspired the direct voice, verification bar, and playbook layout.
+- [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock provided the basis for `optional-skills/triage/` and `skills/debug/scripts/hitl-loop.template.sh` (see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)), and shaped `grill`, `debug`, `spec`, `design`, and `review`.
+- [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) and [ibelick/skills](https://github.com/ibelick/skills) are recommended upstream companion skills rather than vendored copies.
+- open write-ups from Mitchell Hashimoto, OpenAI, Anthropic, Birgitta Böckeler, LangChain, Andrej Karpathy, the `ponytail` minimalism checklist, and Wikipedia's "Signs of AI writing" guide informed the rules and defaults.
+
 ## license
 
-[MIT](LICENSE)
+[MIT](LICENSE). third-party MIT attributions live in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

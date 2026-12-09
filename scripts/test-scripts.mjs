@@ -51,7 +51,7 @@ function copyMinimalValidFixture(dest) {
 test('validate-stack passes on the limbad repository', () => {
   const res = runNode('validate-stack.mjs');
   assert.equal(res.status, 0, res.stderr || res.stdout);
-  assert.match(res.stdout, /Validated 20 core skills and 5 optional skills/);
+  assert.match(res.stdout, /Validated 20 core skills and 3 optional skills/);
   assert.match(res.stdout, /OK: 0 errors/);
 });
 
