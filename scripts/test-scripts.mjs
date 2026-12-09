@@ -7,6 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { sanitizeTsvCell } from '../skills/campaign/scripts/decision-log.mjs';
+import { bumpSemver, normalizeVersion } from './sync-metadata.mjs';
 import { validateProseStyle } from './validate-stack.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -396,6 +397,123 @@ test('decision-log CLI supports --start, --append with escaping, and bounded --d
     assert.match(digestRes.stdout, /Total entries\*\*: 25/);
     assert.match(digestRes.stdout, /Revert streak\*\*: current=0, max=3/);
     assert.match(digestRes.stdout, /Failed, Reverted & Blocked/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('sync-metadata passes --check and --print-version on the limbad repository', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
+
+  const checkRes = runNode('sync-metadata.mjs', ['--check']);
+  assert.equal(checkRes.status, 0, checkRes.stderr || checkRes.stdout);
+  assert.match(checkRes.stdout, /OK: all manifests and badges in sync/);
+
+  const verRes = runNode('sync-metadata.mjs', ['--print-version']);
+  assert.equal(verRes.status, 0, verRes.stderr);
+  assert.equal(verRes.stdout.trim(), pkg.version);
+});
+
+test('sync-metadata detects drift, syncs manifests and badges, supports --bump, and rejects bad inputs', () => {
+  assert.equal(normalizeVersion('v1.2.3-rc.1'), '1.2.3-rc.1');
+  assert.equal(bumpSemver('0.2.0', 'patch'), '0.2.1');
+  assert.equal(bumpSemver('0.2.9', 'minor'), '0.3.0');
+  assert.equal(bumpSemver('0.2.9-beta.1', 'major'), '1.0.0');
+
+  const tmp = makeTempDir('limbad-sync-');
+  try {
+    const writeJson = (rel, obj) => {
+      const full = path.join(tmp, rel);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, `${JSON.stringify(obj, null, 2)}\n`);
+    };
+
+    writeJson('plugin.json', { name: 'fixture', version: '0.2.0' });
+    writeJson('.claude-plugin/plugin.json', { name: 'fixture', version: '0.1.0' });
+    writeJson('.cursor-plugin/plugin.json', { name: 'fixture', version: '0.2.0' });
+    writeJson('gemini-extension.json', { name: 'fixture', version: '0.1.5' });
+    writeJson('.claude-plugin/marketplace.json', {
+      name: 'fixture',
+      metadata: { version: '0.1.0' },
+      plugins: [{ name: 'fixture', version: '0.1.0', skills: ['./skills/stale'] }],
+    });
+    writeJson('.cursor-plugin/marketplace.json', {
+      name: 'fixture',
+      metadata: { version: '0.2.0' },
+      plugins: [{ name: 'fixture', version: '0.2.0', skills: [] }],
+    });
+
+    for (const skill of ['beta', 'alpha']) {
+      const dir = path.join(tmp, 'skills', skill);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'SKILL.md'),
+        `---\nname: ${skill}\ndescription: Run ${skill}.\n---\n\n# ${skill}\n`,
+      );
+    }
+    const optDir = path.join(tmp, 'optional-skills', 'extra');
+    fs.mkdirSync(optDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(optDir, 'SKILL.md'),
+      '---\nname: extra\ndescription: Run extra.\n---\n\n# extra\n',
+    );
+
+    const dynamicVersionBadge =
+      'https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprotheeuz%2Flimbad%2Fmain%2Fplugin.json&query=%24.version&prefix=v&label=Version&color=blue';
+    fs.writeFileSync(
+      path.join(tmp, 'README.md'),
+      [
+        `<img src="${dynamicVersionBadge}" alt="Version" />`,
+        '<img src="https://img.shields.io/badge/Skills-99_core_%2B_0_optional-brightgreen" alt="Skills" />',
+        '',
+      ].join('\n'),
+    );
+
+    const driftVal = runNode('validate-stack.mjs', ['--root', tmp]);
+    assert.equal(driftVal.status, 1);
+    assert.match(driftVal.stderr, /\.claude-plugin\/plugin\.json: version "0\.1\.0" does not match plugin\.json version "0\.2\.0"/);
+
+    const driftCheck = runNode('sync-metadata.mjs', ['--root', tmp, '--check']);
+    assert.equal(driftCheck.status, 1);
+    assert.match(driftCheck.stderr, /out of sync: \.claude-plugin\/plugin\.json/);
+    assert.match(driftCheck.stderr, /out of sync: gemini-extension\.json/);
+    assert.match(driftCheck.stderr, /out of sync: README\.md/);
+
+    const writeRes = runNode('sync-metadata.mjs', ['--root', tmp, '--version', 'v0.3.0-rc.1', '--write']);
+    assert.equal(writeRes.status, 0, writeRes.stderr);
+
+    const cleanCheck = runNode('sync-metadata.mjs', ['--root', tmp, '--check']);
+    assert.equal(cleanCheck.status, 0, cleanCheck.stderr);
+
+    const claudeMarket = JSON.parse(
+      fs.readFileSync(path.join(tmp, '.claude-plugin/marketplace.json'), 'utf8'),
+    );
+    assert.equal(claudeMarket.metadata.version, '0.3.0-rc.1');
+    assert.equal(claudeMarket.plugins[0].version, '0.3.0-rc.1');
+    assert.deepEqual(claudeMarket.plugins[0].skills, ['./skills/alpha', './skills/beta']);
+
+    const readmeAfter = fs.readFileSync(path.join(tmp, 'README.md'), 'utf8');
+    assert.ok(readmeAfter.includes(dynamicVersionBadge), 'Dynamic JSON version badge must remain untouched');
+    assert.ok(
+      readmeAfter.includes('https://img.shields.io/badge/Skills-2_core_%2B_1_optional-brightgreen'),
+      `Unexpected README content:\n${readmeAfter}`,
+    );
+
+    const cleanVal = runNode('validate-stack.mjs', ['--root', tmp]);
+    assert.equal(cleanVal.status, 0, cleanVal.stderr);
+
+    const bumpRes = runNode('sync-metadata.mjs', ['--root', tmp, '--bump', 'minor', '--write']);
+    assert.equal(bumpRes.status, 0, bumpRes.stderr);
+    const bumpedPkg = JSON.parse(fs.readFileSync(path.join(tmp, 'plugin.json'), 'utf8'));
+    assert.equal(bumpedPkg.version, '0.4.0');
+
+    const badVer = runNode('sync-metadata.mjs', ['--root', tmp, '--version', 'not-a-semver', '--check']);
+    assert.equal(badVer.status, 1);
+    assert.match(badVer.stderr, /Invalid semver version/);
+
+    const badCombo = runNode('sync-metadata.mjs', ['--root', tmp, '--version', '1.0.0', '--bump', 'patch', '--write']);
+    assert.equal(badCombo.status, 1);
+    assert.match(badCombo.stderr, /Cannot combine --version and --bump/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

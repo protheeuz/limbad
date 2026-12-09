@@ -227,6 +227,36 @@ export function validateStack(root) {
     }
   }
 
+  const rootVersion = parsedManifests.get('plugin.json')?.version;
+  if (typeof rootVersion === 'string' && rootVersion.length > 0) {
+    for (const rel of ['.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json']) {
+      const manifest = parsedManifests.get(rel);
+      if (manifest && manifest.version !== rootVersion) {
+        errors.push(
+          `${rel}: version "${manifest.version ?? ''}" does not match plugin.json version "${rootVersion}"`,
+        );
+      }
+    }
+    for (const rel of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json']) {
+      const manifest = parsedManifests.get(rel);
+      if (!manifest) continue;
+      if (manifest.metadata?.version !== rootVersion) {
+        errors.push(
+          `${rel}: metadata.version "${manifest.metadata?.version ?? ''}" does not match plugin.json version "${rootVersion}"`,
+        );
+      }
+      if (Array.isArray(manifest.plugins)) {
+        for (const plugin of manifest.plugins) {
+          if (plugin.version !== rootVersion) {
+            errors.push(
+              `${rel}: plugin "${plugin.name ?? 'unknown'}" version "${plugin.version ?? ''}" does not match plugin.json version "${rootVersion}"`,
+            );
+          }
+        }
+      }
+    }
+  }
+
   const hooksDir = path.join(root, 'hooks');
   if (fs.existsSync(hooksDir)) {
     for (const file of fs.readdirSync(hooksDir)) {

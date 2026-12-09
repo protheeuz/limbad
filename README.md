@@ -1,4 +1,31 @@
-# limbad
+<!-- markdownlint-disable MD033 -->
+<!-- markdownlint-disable MD041 -->
+
+<img align="right" width="250" src="assets/limbad.png" alt="Limbad logo" />
+
+<h1 align="center">limbad</h1>
+
+<div align="center">
+	<div>
+		<a href="https://github.com/protheeuz/limbad/releases">
+			<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprotheeuz%2Flimbad%2Fmain%2Fplugin.json&query=%24.version&prefix=v&label=Version&color=blue" alt="Current Limbad version" />
+		</a>
+		<a href="https://github.com/protheeuz/limbad/actions/workflows/ci.yml">
+			<img src="https://img.shields.io/github/actions/workflow/status/protheeuz/limbad/ci.yml?branch=main&label=CI" alt="CI status" />
+		</a>
+		<a href="https://github.com/protheeuz/limbad/actions/workflows/release.yml">
+			<img src="https://img.shields.io/github/actions/workflow/status/protheeuz/limbad/release.yml?label=Release" alt="Release status" />
+		</a>
+		<a href="#skills">
+			<img src="https://img.shields.io/badge/Skills-20_core_%2B_3_optional-brightgreen" alt="Limbad skill count" />
+		</a>
+		<a href="https://github.com/protheeuz/limbad/blob/main/LICENSE">
+			<img src="https://img.shields.io/github/license/protheeuz/limbad.svg?label=License&color=informational" alt="Limbad license" />
+		</a>
+	</div>
+</div>
+
+<br/>
 
 say less. show the work. prove it runs.
 
@@ -184,6 +211,10 @@ every script runs on Node.js 18+ with zero external packages:
 ```bash
 # check manifests, skill limits, relative links, vendor slugs, and prose style
 node scripts/validate-stack.mjs
+
+# check or sync manifest versions, marketplace skill lists, and README badges
+node scripts/sync-metadata.mjs --check
+node scripts/sync-metadata.mjs --write
 
 # run all script tests
 node --test scripts/test-scripts.mjs

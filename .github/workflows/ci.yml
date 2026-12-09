@@ -4,9 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -17,8 +26,46 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Check manifest and badge sync
+        run: node scripts/sync-metadata.mjs --check
+
       - name: Validate manifests, skills, and links
         run: node scripts/validate-stack.mjs
 
       - name: Run script unit tests
         run: node --test scripts/test-scripts.mjs
+
+  sync-and-validate:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync manifests and README badges
+        run: node scripts/sync-metadata.mjs --write
+
+      - name: Validate manifests, skills, and links
+        run: node scripts/validate-stack.mjs
+
+      - name: Run script unit tests
+        run: node --test scripts/test-scripts.mjs
+
+      - name: Commit and push synced metadata
+        run: |
+          if git diff --quiet -- plugin.json .claude-plugin .cursor-plugin gemini-extension.json README.md; then
+            echo "No metadata changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugin.json .claude-plugin .cursor-plugin gemini-extension.json README.md
+          git commit -m "chore: sync manifests and README badges [skip ci]"
+          git push origin HEAD:main

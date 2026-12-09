@@ -22,26 +22,26 @@
         "testing"
       ],
       "skills": [
-        "./skills/limbad",
-        "./skills/frame",
-        "./skills/grill",
-        "./skills/design",
-        "./skills/spec",
-        "./skills/build",
-        "./skills/debug",
         "./skills/benchmark",
-        "./skills/tdd",
-        "./skills/formal-verify",
-        "./skills/verify",
-        "./skills/review",
-        "./skills/fanout",
+        "./skills/build",
         "./skills/campaign",
-        "./skills/explain",
         "./skills/catchup",
         "./skills/correct",
-        "./skills/research",
+        "./skills/debug",
+        "./skills/design",
+        "./skills/eval-harness",
+        "./skills/explain",
+        "./skills/fanout",
+        "./skills/formal-verify",
+        "./skills/frame",
+        "./skills/grill",
+        "./skills/limbad",
         "./skills/prose",
-        "./skills/eval-harness"
+        "./skills/research",
+        "./skills/review",
+        "./skills/spec",
+        "./skills/tdd",
+        "./skills/verify"
       ]
     }
   ]

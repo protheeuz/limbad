@@ -10,7 +10,7 @@
   "homepage": "https://github.com/protheeuz/limbad",
   "repository": "https://github.com/protheeuz/limbad",
   "license": "MIT",
-  "logo": "assets/logo.svg",
+  "logo": "assets/limbad.png",
   "suggestedPrompts": [
     "Use /limbad to plan, implement, and verify this feature.",
     "Use /limbad to reproduce and fix this bug without weakening existing tests.",
