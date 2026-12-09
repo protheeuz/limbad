@@ -35,7 +35,7 @@ Install Limbad skills into `.agents/skills/` or `~/.agents/skills/`:
 npx skills add protheeuz/limbad
 ```
 
-Heavyweight skills (`limbad`, `eval-harness`, `fanout`, `campaign`, and `formal-verify`) include `agents/openai.yaml` with `allow_implicit_invocation: false`, so Codex loads them only when explicitly invoked (`/limbad`, `/eval-harness`, `/fanout`, `/campaign`, or `/formal-verify`).
+Heavyweight skills (`limbad`, `eval-harness`, `fanout`, `campaign`, `formal-verify`, and `poke`) include `agents/openai.yaml` with `allow_implicit_invocation: false`, so Codex loads them only when explicitly invoked (`/limbad`, `/eval-harness`, `/fanout`, `/campaign`, `/formal-verify`, or `/poke`).
 
 ## Opt-in hooks
 

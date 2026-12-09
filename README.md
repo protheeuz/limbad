@@ -17,7 +17,7 @@
 			<img src="https://img.shields.io/github/actions/workflow/status/protheeuz/limbad/release.yml?label=Release" alt="Release status" />
 		</a>
 		<a href="#skills">
-			<img src="https://img.shields.io/badge/Skills-20_core_%2B_3_optional-brightgreen" alt="Limbad skill count" />
+			<img src="https://img.shields.io/badge/Skills-23_core_%2B_3_optional-brightgreen" alt="Limbad skill count" />
 		</a>
 		<a href="https://github.com/protheeuz/limbad/blob/main/LICENSE">
 			<img src="https://img.shields.io/github/license/protheeuz/limbad.svg?label=License&color=informational" alt="Limbad license" />
@@ -33,11 +33,11 @@ this is an opinionated personal setup. i wrote the skills, playbooks, and checks
 
 there's a growing pile of ai-generated code that compiles, passes a mocked unit test, and breaks the moment a real user touches it. volume without proof is noise. if you want to move fast with coding agents, make the repo check its own rules first, then keep the instructions that are left short, direct, and tested.
 
-**limbad is what i use day to day.** twenty focused skills, eight playbooks, starter templates, and opt-in hooks built around one habit. push every rule you can into types, linters, tests, and small scripts. spend agent judgment only on the thin slice no tool can decide, and verify every change against the real thing before calling it done.
+**limbad is what i use day to day.** twenty-three focused skills, ten playbooks, starter templates, and opt-in hooks built around one habit. push every rule you can into types, linters, tests, and small scripts. spend agent judgment only on the thin slice no tool can decide, and verify every change against the real thing before calling it done.
 
 **one stack, any agent.** models and editors churn every few months. limbad sticks to plain `agentskills.io` markdown, never hardcodes vendor model names, and ships root manifests plus thin adapters for Antigravity, Claude Code, Cursor, Codex, Gemini CLI, and OpenCode.
 
-**small enough to stay sharp.** stuffing dozens of skill files into one turn slows agents down and makes them drop instructions in the middle. every core skill stays compact, playbooks load at most three skills per task, and the five heavy skills stay manual-only so everyday chats stay light.
+**small enough to stay sharp.** stuffing dozens of skill files into one turn slows agents down and makes them drop instructions in the middle. every core skill stays compact, playbooks load at most three skills per task, and the six heavy skills stay manual-only so everyday chats stay light.
 
 fork it. cut what you don't need. make it yours. PRs are welcome!
 
@@ -79,7 +79,7 @@ in Cursor, install from `.cursor-plugin/marketplace.json` or run `npx skills add
 two steps:
 
 1. install limbad into your agent with one of the commands above.
-2. run [`/limbad`](./skills/limbad/SKILL.md) whenever a task needs real engineering rigor, or let the fifteen everyday skills trigger on their own when the situation fits.
+2. run [`/limbad`](./skills/limbad/SKILL.md) whenever a task needs real engineering rigor, or let the seventeen everyday skills trigger on their own when the situation fits.
 
 new to a repo and want a clean root `AGENTS.md` plus a local verify skill? run `node scripts/init-repo-harness.mjs --target /path/to/repo --verify my-app --dry-run` first, inspect what it prints, then drop `--dry-run`.
 
@@ -87,7 +87,7 @@ not sure which skill to pick? ask `/limbad` how a task should be handled. when y
 
 ## usage
 
-start a real task with [`/limbad`](./skills/limbad/SKILL.md). it picks one of eight playbooks, runs a four-line checkpoint before editing, keeps active context to three skills or fewer, and checks the finished diff in a fresh review pass.
+start a real task with [`/limbad`](./skills/limbad/SKILL.md). it picks one of ten playbooks, runs a four-line checkpoint before editing, keeps active context to three skills or fewer, and checks the finished diff in a fresh review pass.
 
 ### just use [`/limbad`](./skills/limbad/SKILL.md)
 
@@ -106,17 +106,19 @@ this is the main shortcut when you want disciplined work end to end:
 ```
 
 <details>
-<summary>the eight playbooks</summary>
+<summary>the ten playbooks</summary>
 
 | playbook | for |
 | :--- | :--- |
 | [feature](./skills/limbad/references/playbooks/feature.md) | new or changed behavior built from a named data shape with separate review. |
 | [bug-fix](./skills/limbad/references/playbooks/bug-fix.md) | reproduce a defect, isolate the root cause, fix it once, and prove it on the real app. |
 | [refactor](./skills/limbad/references/playbooks/refactor.md) | reshape code without changing behavior, keeping the diff only if it makes the code easier to read. |
+| [pixel-lock](./skills/limbad/references/playbooks/pixel-lock.md) | migrate UI components against a read-only visual baseline with frozen noise and zero pixel delta. |
 | [investigation](./skills/limbad/references/playbooks/investigation.md) | a read-only question answered from real files, history, and primary docs. |
 | [perf-hillclimb](./skills/limbad/references/playbooks/perf-hillclimb.md) | measure a real baseline, change one variable at a time, and keep only verified wins. |
 | [autonomous](./skills/limbad/references/playbooks/autonomous.md) | long or unattended work with a checkable done condition, TSV decision log, and a three-revert stop rule. |
 | [pr-ship](./skills/limbad/references/playbooks/pr-ship.md) | clean commits, fresh review, real verification proof, and a concise PR briefing. |
+| [ship-train](./skills/limbad/references/playbooks/ship-train.md) | parallel off-trunk PR delivery with independent verifiers, `patch-id` rebase checks, and gated landing. |
 | [eval](./skills/limbad/references/playbooks/eval.md) | blind three-way comparison to prove whether a rule or skill actually helps on real tasks. |
 
 </details>
@@ -127,7 +129,7 @@ models are never hardcoded. skills speak in three roles: `planner` (heavy reason
 
 ## skills
 
-fifteen everyday skills can fire on their own when the task calls for them (`benchmark`, `build`, `catchup`, `correct`, `debug`, `design`, `explain`, `frame`, `grill`, `prose`, `research`, `review`, `spec`, `tdd`, `verify`). five heavyweight skills (`limbad`, `eval-harness`, `fanout`, `campaign`, `formal-verify`) set `disable-model-invocation: true` and Codex's `allow_implicit_invocation: false` so an agent never launches parallel worktrees, blind evals, or formal checks unless you ask:
+seventeen everyday skills can fire on their own when the task calls for them (`autopsy`, `benchmark`, `build`, `catchup`, `correct`, `debug`, `design`, `explain`, `frame`, `grill`, `prose`, `research`, `review`, `ripples`, `spec`, `tdd`, `verify`). six heavyweight skills (`limbad`, `eval-harness`, `fanout`, `campaign`, `formal-verify`, `poke`) set `disable-model-invocation: true` and Codex's `allow_implicit_invocation: false` so an agent never launches parallel worktrees, adversarial runs, blind evals, or formal checks unless you ask:
 
 ```
 /explain why does the router suppress session refresh events during active checkout flows?
@@ -142,7 +144,7 @@ fifteen everyday skills can fire on their own when the task calls for them (`ben
 ```
 
 <details>
-<summary>all twenty core skills</summary>
+<summary>all twenty-three core skills</summary>
 
 | skill | reach for it when |
 | :--- | :--- |
@@ -153,10 +155,13 @@ fifteen everyday skills can fire on their own when the task calls for them (`ben
 | [`spec`](./skills/spec/SKILL.md) | a messy thread needs a written behavioral spec split into thin end-to-end slices. |
 | [`build`](./skills/build/SKILL.md) | you are writing code and want the smallest diff that holds, dead paths cut first, and scripts for bulk edits. |
 | [`debug`](./skills/debug/SKILL.md) | something is broken, slow, or flaky and you want a real repro, a tested premise, and a regression check before shipping. |
+| [`autopsy`](./skills/autopsy/SKILL.md) | you are staring at a live slowdown, memory leak, hang, `.cpuprofile`, `.heapsnapshot`, or crash dump and want a queried diagnosis without flooding context. |
 | [`benchmark`](./skills/benchmark/SKILL.md) | you are about to claim a speedup, latency, or memory number and want eight falsification checks plus a [profiler guide](./skills/benchmark/references/profilers.md) first. |
 | [`tdd`](./skills/tdd/SKILL.md) | you want failing tests at public seams first without mock-heavy unit noise or weakened assertions during bug fixes. |
-| [`verify`](./skills/verify/SKILL.md) | you want a project-local verify skill with doctor checks, worktree isolation, and scoped feature maps that prove the real app works. |
+| [`verify`](./skills/verify/SKILL.md) | you want a project-local verify skill with doctor checks, worktree isolation, scoped feature maps, and a periodic [upkeep audit](./skills/verify/references/upkeep.md). |
 | [`review`](./skills/review/SKILL.md) | you want a fresh reviewer who never wrote the patch to check repo rules first, the written spec second, and press on weak designs. |
+| [`ripples`](./skills/ripples/SKILL.md) | you do not fully trust a diff and want downstream fallout beyond grep checked against a five-rung proof ladder with running code. |
+| [`poke`](./skills/poke/SKILL.md) | you want adversarial workers trying to break a risky diff or design in isolated worktrees where only proven repros survive. explicit only. |
 | [`explain`](./skills/explain/SKILL.md) | you want to know why code exists from real history, trace a subsystem, or build a concrete mental model without fluff. |
 | [`catchup`](./skills/catchup/SKILL.md) | you stepped away or opened a fresh session and want what changed, what failed before, and only the calls waiting on you. |
 | [`fanout`](./skills/fanout/SKILL.md) | independent work splits cleanly across isolated worktrees, or a hard-to-reverse choice needs two real prototypes judged blind. explicit only. |
@@ -192,11 +197,11 @@ npx skills add cloudflare/security-audit-skill
 npx skills add ibelick/skills -s extract-taste
 ```
 
-## why twenty skills instead of sixty?
+## why twenty-three skills instead of sixty?
 
 splitting twenty-four habits into twenty-four tiny skill files looks tidy in a folder tree, then burns tool turns and context every time a worker has to open six files before editing one line. limbad folds those habits directly into `design`, `build`, `debug`, `tdd`, and `correct` so every core skill stands on its own.
 
-the other difference is invocation. hiding every skill behind manual slash commands stops everyday guardrails like `benchmark` and `debug` from catching mistakes when you forget to type a command. limbad hides only the five heavy orchestration and formal skills, and leaves the fifteen everyday ones discoverable.
+the other difference is invocation. hiding every skill behind manual slash commands stops everyday guardrails like `benchmark`, `ripples`, and `autopsy` from catching mistakes when you forget to type a command. limbad hides only the six heavy orchestration, adversarial, and formal skills, and leaves the seventeen everyday ones discoverable.
 
 ## hooks and scripts
 
@@ -228,6 +233,11 @@ node scripts/hook-telemetry.mjs --report .limbad-telemetry.jsonl
 # write and compact a campaign decision ledger
 node skills/campaign/scripts/decision-log.mjs --file .limbad-campaign.tsv --start "Migrate parser"
 node skills/campaign/scripts/decision-log.mjs --file .limbad-campaign.tsv --digest --max-chars 4000
+
+# guard multi-PR rebases and inspect PR queue status
+node scripts/pr-train.mjs trunk-check --base origin/main --head HEAD
+node scripts/pr-train.mjs patch-id --verdict-base <old-base> --verdict-head <old-head> --base origin/main --head HEAD
+node scripts/pr-train.mjs status --pr 12 --pr 15
 ```
 
 ## make it yours

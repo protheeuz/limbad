@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "limbad",
   "displayName": "Limbad",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Portable cross-harness engineering skills, playbooks, templates, and opt-in hooks for AI coding agents.",
   "author": {
     "name": "Limbad Contributors"

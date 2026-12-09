@@ -25,15 +25,11 @@ Spawn two fresh `reviewer` workers in parallel with zero prior writer history.
 
 Present `## Standards` and `## Spec` as separate sections so passing one check never masks a failure in the other. Close with finding counts and the highest-severity item in each section.
 
-## Interrogate a contested design
+## Go deeper on risky diffs
 
-When a large diff or architecture feels over-built or disputed, run an adversarial `reviewer` pass asking five direct questions:
-
-1. What existing code or module already covers part of this?
-2. Which abstraction or layer can we delete without losing clarity?
-3. What happens on partial failure, retry, timeout, or bad boundary input?
-4. Which existing callers or contracts can break silently?
-5. What is the smallest reversible cut if the main assumption turns out wrong?
+- **Contested design.** When a large diff or architecture feels over-built or disputed, ask five direct questions in a fresh `reviewer` pass: what existing code already covers this, which layer can be deleted, what breaks on partial failure or bad input, which callers or contracts can break quietly, and what is the smallest reversible cut.
+- **Hidden downstream fallout.** When a small or tricky diff could break callers beyond grep (wire formats, DB schemas, caches, async teardown), run `ripples` to prove the load-bearing safety bet with running code.
+- **Adversarial stress-test.** When you want independent adversaries trying to break the change with real repro runs before merge, invoke `/poke`.
 
 ## Second opinion on another model
 

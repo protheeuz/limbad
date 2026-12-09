@@ -45,4 +45,5 @@ Auth quirks, feature flags, async timing traps, seed data needs, and known flake
 
 ## Keep the map current
 
-Whenever a verification run hits an undocumented auth step, seed requirement, selector change, or startup quirk, update `Gotchas` or `Driving it` in the same task so the next agent does not pay that discovery cost again.
+- **During feature work.** Whenever a verification run hits an undocumented auth step, seed requirement, selector change, or startup quirk, update `Gotchas` or `Driving it` in the same task so the next agent does not pay that discovery cost again.
+- **Periodic upkeep pass.** When auditing an existing `verify-<app>` skill for drift across all features, follow [references/upkeep.md](references/upkeep.md): run a parallel read-only source wave, drive every feature live under strict health and cleanup invariants, never edit product code, and stamp `last-audited-commit` when clean or changed.

@@ -52,7 +52,7 @@ function copyMinimalValidFixture(dest) {
 test('validate-stack passes on the limbad repository', () => {
   const res = runNode('validate-stack.mjs');
   assert.equal(res.status, 0, res.stderr || res.stdout);
-  assert.match(res.stdout, /Validated 20 core skills and 3 optional skills/);
+  assert.match(res.stdout, /Validated 23 core skills and 3 optional skills/);
   assert.match(res.stdout, /OK: 0 errors/);
 });
 
@@ -514,6 +514,111 @@ test('sync-metadata detects drift, syncs manifests and badges, supports --bump, 
     const badCombo = runNode('sync-metadata.mjs', ['--root', tmp, '--version', '1.0.0', '--bump', 'patch', '--write']);
     assert.equal(badCombo.status, 1);
     assert.match(badCombo.stderr, /Cannot combine --version and --bump/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('pr-train verifies patch-id equivalence across clean rebase and detects trunk overlap', () => {
+  const tmp = makeTempDir('limbad-prtrain-');
+  const git = (args) => {
+    const res = spawnSync('git', args, { cwd: tmp, encoding: 'utf8' });
+    assert.equal(res.status, 0, `git ${args.join(' ')} failed: ${res.stderr || res.stdout}`);
+    return res.stdout.trim();
+  };
+
+  try {
+    git(['init', '-b', 'main']);
+    git(['config', 'user.name', 'Test']);
+    git(['config', 'user.email', 'test@example.com']);
+
+    fs.writeFileSync(path.join(tmp, 'app.txt'), 'line 1\n');
+    fs.writeFileSync(path.join(tmp, 'other.txt'), 'other 1\n');
+    git(['add', '.']);
+    git(['commit', '-m', 'init']);
+    const baseSha1 = git(['rev-parse', 'HEAD']);
+
+    git(['checkout', '-b', 'feat-a']);
+    fs.writeFileSync(path.join(tmp, 'app.txt'), 'line 1\nfeature a\n');
+    git(['add', 'app.txt']);
+    git(['commit', '-m', 'feat a']);
+    const verdictHead = git(['rev-parse', 'HEAD']);
+
+    const upToDate = runNode('pr-train.mjs', ['trunk-check', '--cwd', tmp, '--base', 'main', '--head', 'feat-a']);
+    assert.equal(upToDate.status, 0, upToDate.stderr);
+    assert.match(upToDate.stdout, /UP_TO_DATE/);
+
+    git(['checkout', 'main']);
+    fs.writeFileSync(path.join(tmp, 'other.txt'), 'other 1\ntrunk disjoint change\n');
+    git(['add', 'other.txt']);
+    git(['commit', '-m', 'trunk disjoint']);
+    const baseSha2 = git(['rev-parse', 'HEAD']);
+
+    const disjoint = runNode('pr-train.mjs', ['trunk-check', '--cwd', tmp, '--base', 'main', '--head', 'feat-a']);
+    assert.equal(disjoint.status, 0, disjoint.stderr);
+    assert.match(disjoint.stdout, /TRUNK_MOVED_DISJOINT/);
+
+    git(['checkout', 'feat-a']);
+    git(['rebase', 'main']);
+    const rebasedHead = git(['rev-parse', 'HEAD']);
+    assert.notEqual(rebasedHead, verdictHead);
+
+    const samePatch = runNode('pr-train.mjs', [
+      'patch-id',
+      '--cwd',
+      tmp,
+      '--verdict-base',
+      baseSha1,
+      '--verdict-head',
+      verdictHead,
+      '--base',
+      baseSha2,
+      '--head',
+      rebasedHead,
+    ]);
+    assert.equal(samePatch.status, 0, samePatch.stderr || samePatch.stdout);
+    assert.match(samePatch.stdout, /^MATCH:/);
+
+    fs.writeFileSync(path.join(tmp, 'app.txt'), 'line 1\nfeature a modified\n');
+    git(['add', 'app.txt']);
+    git(['commit', '-m', 'modify feature a']);
+    const alteredHead = git(['rev-parse', 'HEAD']);
+
+    const changedPatch = runNode('pr-train.mjs', [
+      'patch-id',
+      '--cwd',
+      tmp,
+      '--verdict-base',
+      baseSha1,
+      '--verdict-head',
+      verdictHead,
+      '--base',
+      baseSha2,
+      '--head',
+      alteredHead,
+    ]);
+    assert.equal(changedPatch.status, 2);
+    assert.match(changedPatch.stdout, /^CHANGED:/);
+
+    git(['checkout', 'main']);
+    fs.writeFileSync(path.join(tmp, 'package.json'), '{"name":"demo"}\n');
+    git(['add', 'package.json']);
+    git(['commit', '-m', 'touch package.json on trunk']);
+
+    const needsRebase = runNode('pr-train.mjs', [
+      'trunk-check',
+      '--cwd',
+      tmp,
+      '--base',
+      'main',
+      '--head',
+      'feat-a',
+      '--json',
+    ]);
+    assert.equal(needsRebase.status, 2);
+    const parsed = JSON.parse(needsRebase.stdout);
+    assert.equal(parsed.status, 'REBASE_REQUIRED');
+    assert.deepEqual(parsed.ciOrBuildTouched, ['package.json']);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

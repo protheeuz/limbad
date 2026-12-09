@@ -43,7 +43,7 @@ Spawn a fresh `planner` with only the raw error, the repro command, and the orig
 Probe one theory per pass. Prefer a debugger or targeted boundary logs over wide dumps.
 
 - Prefix every temporary log with a unique tag like `[DEBUG-a4f2]` so one grep finds them all.
-- For slowdowns, profile with a flamegraph, `EXPLAIN ANALYZE`, or heap snapshot instead of adding print logs.
+- For slowdowns, leaks, hangs, or existing `.cpuprofile`, `.heapsnapshot`, or trace files, switch to `autopsy` so large artifacts get queried in a subagent instead of flooding the main context.
 
 ## 6. Fix, lock the seam, and clean up
 
