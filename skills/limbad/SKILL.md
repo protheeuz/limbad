@@ -26,6 +26,7 @@ When the user asks which skill to use or how limbad works, answer with one concr
 | Long unattended run | [autonomous.md](references/playbooks/autonomous.md) | `campaign`, `tdd`, `verify` |
 | Pre-merge PR check | [pr-ship.md](references/playbooks/pr-ship.md) | `review`, `verify`, `prose` |
 | Multi-PR verified merge train | [ship-train.md](references/playbooks/ship-train.md) | `fanout`, `verify`, `review` or `poke` |
+| Periodic codebase gardening | [garden.md](references/playbooks/garden.md) | `garden`, `correct`, `review` |
 | Skill, rule, or hook audit | [eval.md](references/playbooks/eval.md) | `eval-harness`, `correct` |
 
 Load at most three skills for a task. Drop the third when two do the job.
@@ -42,6 +43,7 @@ Load at most three skills for a task. Drop the third when two do the job.
 | `fanout` vs single thread | Disjoint work or competing prototypes pay back the isolation cost. | Edits share files, lockfiles, or sequential steps. |
 | `campaign` vs standard playbooks | Ambiguous multi-slice or unattended work needs a decision log and revert cap. | Bounded work fits one playbook (`feature`, `bug-fix`, `refactor`, `pr-ship`). |
 | `formal-verify` vs `tdd` | Concurrency, sync outboxes, state machines, parsers, ledgers, or unsafe boundaries. | Routine features, CRUD handlers, UI behavior, or ordinary regressions. |
+| `correct` vs `garden` | Reacting right after one mistake repeated twice in a task or session. | Running a scheduled pass across the whole repo to pull suppressions, dead paths, unguarded bugs, and stale prose. |
 
 ## Checkpoint before editing
 

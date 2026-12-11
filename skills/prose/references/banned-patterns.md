@@ -46,6 +46,12 @@ Replace hollow spatial or physics metaphors with the concrete thing:
 | Remove | Write instead |
 | :--- | :--- |
 | delve | examine, read, inspect |
+| additionally | also, or start the sentence directly |
+| enhance | improve, speed up, tighten |
+| showcase | show, demonstrate |
+| testament, underscore | proof, show, confirm |
+| vibrant | active, busy, concrete adjective |
+| serves as, stands as, boasts, features | is, has |
 | utilize | use |
 | leverage | use, apply |
 | comprehensive | complete, full, detailed |
@@ -94,11 +100,17 @@ Delete or replace with plain technical phrasing:
 | Pattern | Fix |
 | :--- | :--- |
 | Em dashes and en dashes | Split into sentences or use commas or parentheses. |
+| Curly quotes and decorative emojis | Use straight quotes (`"` and `'`) and remove decorative emojis. |
 | Mid-sentence colons | End the sentence with a period; use colons only before lists or examples. |
 | Bold-label-colon list items | Write a plain sentence or end a bold lead-in with a period. |
 | Slash pairs in prose | Write "and" or "or" instead of slashed word pairs. |
 | Prose arrows | Write out the order in plain words; reserve arrows for code blocks and diagrams. |
 | Title case headings | Use sentence case headings everywhere. |
+| `"Not just X, but Y"` framing | State the real point directly without contrast padding. |
+| Fake scales (`"from X to Y"`) | Use only when X and Y sit on a real measurable range. |
+| Synonym cycling | Pick one name per concept and repeat it instead of swapping synonyms. |
+| Overloaded sentences | Keep one idea per sentence; split any sentence you have to reread. |
+| Personified code and metaphors | State literal mechanics instead of aphorisms or figurative verbs. |
 | Rule of three | Keep only the items that matter instead of padding to three. |
 | Inflated symbolism | Say what something does, not what it "represents" ("backbone", "cornerstone"). |
 | Superficial `-ing` openings | Start with a subject and verb instead of "Building on this..." or "Recognizing that...". |
@@ -110,3 +122,4 @@ Delete or replace with plain technical phrasing:
 | Bare "this" | Name the noun right after "this" ("This check fails..." instead of "This fails..."). |
 | Vague quantifiers | Replace "various", "numerous", "several", and "a wide range of" with exact counts. |
 | Context-free TODOs | Replace `// TODO: fix` with `// TODO(#123): handle empty token; currently returns 500.` |
+| Unenforced constraint comments | Convert `// do not remove` or `// keep in sync` into a type, lint, or test via `correct`, then delete the comment. |

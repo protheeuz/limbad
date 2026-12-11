@@ -18,6 +18,7 @@
    - `MATCH` means the rebased patch is byte-equivalent to the verified patch; wait for fresh green CI on the new head.
    - `CHANGED` means conflict edits altered the patch; re-verify before merging.
    Stop and report if a PR needs more than 2 rebases.
-6. **Land one PR at a time and confirm state.** When auto-merge is granted, merge lowest-dependency PRs first and re-read remote PR state (`MERGED` targeting `main`) instead of trusting a merge queue command's exit code. Without an explicit grant, stop cleanly at `merge-ready` with receipts attached.
+6. **Hold the paired quality brake.** Pair PR volume with quality checks across the queue: independent verifier reject rate, new lint or type suppressions (`node scripts/garden-scan.mjs --baseline <file>`), and skipped tests. If two consecutive PRs fail independent verification or new suppressions appear, pause the train and run `/garden` or `correct` on the repo instead of pushing more PRs through a noisy environment.
+7. **Land one PR at a time and confirm state.** When auto-merge is granted, merge lowest-dependency PRs first and re-read remote PR state (`MERGED` targeting `main`) instead of trusting a merge queue command's exit code. Without an explicit grant, stop cleanly at `merge-ready` with receipts attached.
 
-**Reply:** Present the PR queue table, each PR's independent verdict and pinned SHA, `trunk-check` and `patch-id` outcomes, confirmed merges, and any blocked PRs with exact failure output.
+**Reply:** Present the PR queue table, each PR's independent verdict and pinned SHA, `trunk-check` and `patch-id` outcomes, paired quality metrics, confirmed merges, and any blocked PRs with exact failure output.

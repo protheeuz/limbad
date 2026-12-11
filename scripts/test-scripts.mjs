@@ -52,7 +52,7 @@ function copyMinimalValidFixture(dest) {
 test('validate-stack passes on the limbad repository', () => {
   const res = runNode('validate-stack.mjs');
   assert.equal(res.status, 0, res.stderr || res.stdout);
-  assert.match(res.stdout, /Validated 23 core skills and 3 optional skills/);
+  assert.match(res.stdout, /Validated 24 core skills and 3 optional skills/);
   assert.match(res.stdout, /OK: 0 errors/);
 });
 
@@ -97,12 +97,14 @@ test('validate-stack catches prose-slop patterns while ignoring frontmatter, cod
         'Build on a solid substrate and flywheel.',
         '- **Bad label**: repeats the rule.',
         '1. **Numbered label**: also caught.',
+        'It is not just fast, but reliable.',
+        'Use \u201Ccurly quotes\u201D and a rocket \u{1F680}.',
         '',
         '```bash',
-        '# Fenced code is skipped: YAGNI -> substrate — ok',
+        '# Fenced code is skipped: YAGNI -> substrate — ok, not just a, but b 🚀',
         '```',
         '',
-        'Inline code `YAGNI -> substrate — ok` is skipped.',
+        'Inline code `YAGNI -> substrate — ok, not just a, but b “q” 🚀` is skipped.',
         '',
         '| From | To |',
         '| :--- | :--- |',
@@ -120,14 +122,17 @@ test('validate-stack catches prose-slop patterns while ignoring frontmatter, cod
     assert.match(res.stderr, /skills\/alpha\/SKILL\.md:11: contains banned abstract metaphor noun "substrate"/);
     assert.match(res.stderr, /skills\/alpha\/SKILL\.md:12: contains bold-label-colon list item/);
     assert.match(res.stderr, /skills\/alpha\/SKILL\.md:13: contains bold-label-colon list item/);
+    assert.match(res.stderr, /skills\/alpha\/SKILL\.md:14: contains "not just\/only \.\.\. but" framing/);
+    assert.match(res.stderr, /skills\/alpha\/SKILL\.md:15: contains curly quotes/);
+    assert.match(res.stderr, /skills\/alpha\/SKILL\.md:15: contains decorative emoji/);
     assert.doesNotMatch(res.stderr, /SKILL\.md:3:/);
-    assert.doesNotMatch(res.stderr, /SKILL\.md:16:/);
-    assert.doesNotMatch(res.stderr, /SKILL\.md:19:/);
-    assert.doesNotMatch(res.stderr, /SKILL\.md:23:/);
+    assert.doesNotMatch(res.stderr, /SKILL\.md:18:/);
+    assert.doesNotMatch(res.stderr, /SKILL\.md:21:/);
+    assert.doesNotMatch(res.stderr, /SKILL\.md:25:/);
 
     const exempt = validateProseStyle(
       'skills/prose/references/banned-patterns.md',
-      'YAGNI — circuit breaker -> substrate\n- **Label**: example\n',
+      'YAGNI — circuit breaker -> substrate\n- **Label**: example\nnot just x, but y “z” 🚀\n',
     );
     assert.deepEqual(exempt, []);
   } finally {
@@ -619,6 +624,83 @@ test('pr-train verifies patch-id equivalence across clean rebase and detects tru
     const parsed = JSON.parse(needsRebase.stdout);
     assert.equal(parsed.status, 'REBASE_REQUIRED');
     assert.deepEqual(parsed.ciOrBuildTouched, ['package.json']);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('garden-scan reports prose bytes, suppressions, skipped tests, unlinked TODOs, recent fixes, and baseline regressions', () => {
+  const tmp = makeTempDir('limbad-garden-');
+  const git = (args) => {
+    const res = spawnSync('git', args, { cwd: tmp, encoding: 'utf8' });
+    assert.equal(res.status, 0, `git ${args.join(' ')} failed: ${res.stderr || res.stdout}`);
+    return res.stdout.trim();
+  };
+
+  try {
+    git(['init', '-b', 'main']);
+    git(['config', 'user.name', 'Test']);
+    git(['config', 'user.email', 'test@example.com']);
+
+    fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'tests'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'AGENTS.md'), '# Guide\n\nKeep rules short.\n');
+    fs.writeFileSync(
+      path.join(tmp, 'src', 'app.ts'),
+      [
+        '/' + '/ @ts-' + 'ignore legacy shim',
+        '/' + '/ TO' + 'DO: remove fallback later',
+        '/' + '/ TO' + 'DO(#42): linked issue stays allowed',
+        'export const x = 1;',
+        '',
+      ].join('\n'),
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'src', 'model.g.dart'),
+      '/' + '/ ig' + 'nore_for_file: type=lint\nclass Generated {}\n',
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'src', 'banner.ts'),
+      '/* @generated */\n' + '/' + '/ @ts-' + 'ignore\nexport const g = 1;\n',
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'tests', 'app.test.ts'),
+      'test.' + 'skip("broken", () => {});\n',
+    );
+    git(['add', '.']);
+    git(['commit', '-m', 'fix(auth): prevent token race on refresh']);
+
+    const baselinePath = path.join(tmp, 'baseline.json');
+    const first = runNode('garden-scan.mjs', [
+      '--target',
+      tmp,
+      '--json',
+      '--write-baseline',
+      baselinePath,
+    ]);
+    assert.equal(first.status, 0, first.stderr);
+    const data = JSON.parse(first.stdout);
+    assert.equal(data.summary.proseFiles, 1);
+    assert.equal(data.summary.suppressions, 1);
+    assert.equal(data.summary.skippedTests, 1);
+    assert.equal(data.summary.unlinkedTodos, 1);
+    assert.equal(data.summary.recentFixes, 1);
+
+    const sameBase = runNode('garden-scan.mjs', ['--target', tmp, '--baseline', baselinePath]);
+    assert.equal(sameBase.status, 0, sameBase.stderr);
+
+    fs.writeFileSync(
+      path.join(tmp, 'src', 'extra.dart'),
+      '/' + '/ ig' + 'nore: avoid_print\nvoid f() {}\n',
+    );
+    const regressed = runNode('garden-scan.mjs', ['--target', tmp, '--baseline', baselinePath]);
+    assert.equal(regressed.status, 2);
+    assert.match(regressed.stderr, /REGRESSION: suppressions increased from 1 to 2 \(\+1\)/);
+
+    const selfScan = runNode('garden-scan.mjs', ['--target', ROOT, '--since', '0', '--json']);
+    assert.equal(selfScan.status, 0, selfScan.stderr);
+    const selfData = JSON.parse(selfScan.stdout);
+    assert.equal(selfData.summary.suppressions, 0, `Unexpected self suppressions: ${JSON.stringify(selfData.suppressions)}`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

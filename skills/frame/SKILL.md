@@ -31,7 +31,7 @@ Read relevant repo files, schemas, configs, and tests first so every upgrade mat
 1. **Specialist check.** What failure mode or invariant would a domain expert test first?
 2. **Primary input.** Replace secondhand summaries with logs, traces, specs, source files, or repro commands.
 3. **Exact tool.** Name the test seam, profiler, query plan, or verification script to run.
-4. **Outside check.** Define a pass or fail check outside the writer's opinion (schema check, baseline metric, reference output, or contract test).
+4. **Empirical check.** State what empirical run, counterexample, or objective check outside the writer's opinion settles the claim (schema check, baseline metric, property test, or reference output). Prefer concrete, high-bar targets such as turning a past bug class into a property test or deleting dead paths with zero behavior drift.
 
 Raise rigor without adding features or widening deliverables. The sign you drifted is proposing extra capabilities nobody asked for. Run a small spike when a quick experiment settles a technical question, and send pure product, UX, priority, or policy calls to the user or `grill`.
 

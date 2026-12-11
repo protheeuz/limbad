@@ -36,6 +36,9 @@ const BUZZWORD_PHRASE_RE =
   /\b(?:tracer-bullet|reasoning sandwich|hybrid test portfolio|abort valve|circuit breaker|epistemic|dual-axis|scope parity|provenance gate)\b/i;
 const ABSTRACT_METAPHOR_RE = /\b(?:substrate|wedge|nexus|paradigm|ratchet|flywheel|north star|scaffolding)\b/i;
 const BOLD_LABEL_COLON_RE = /^\s*(?:[-*]|\d+\.)\s+\*\*[^*]+(?:\*\*:|:\*\*)/;
+const NOT_JUST_BUT_RE = /\bnot (?:just|only)\b[^.!?\n]{1,120}\bbut\b/i;
+const SMART_QUOTES_RE = /[\u2018\u2019\u201C\u201D]/;
+const DECORATIVE_EMOJI_RE = /\p{Extended_Pictographic}/u;
 const BANNED_PATTERNS_SUFFIX = 'skills/prose/references/banned-patterns.md';
 
 export function validateProseStyle(filePath, content) {
@@ -103,6 +106,15 @@ export function validateProseStyle(filePath, content) {
     }
     if (BOLD_LABEL_COLON_RE.test(cleanedLine)) {
       errors.push(`${normalizedPath}:${lineNo}: contains bold-label-colon list item`);
+    }
+    if (NOT_JUST_BUT_RE.test(cleanedLine)) {
+      errors.push(`${normalizedPath}:${lineNo}: contains "not just/only ... but" framing`);
+    }
+    if (SMART_QUOTES_RE.test(cleanedLine)) {
+      errors.push(`${normalizedPath}:${lineNo}: contains curly quotes (use straight quotes)`);
+    }
+    if (DECORATIVE_EMOJI_RE.test(cleanedLine)) {
+      errors.push(`${normalizedPath}:${lineNo}: contains decorative emoji`);
     }
   }
 

@@ -41,7 +41,7 @@ node skills/campaign/scripts/decision-log.mjs --file .limbad-campaign.tsv --appe
 
 ## Stop and escalate
 
-After three reverted tries in a row on the same unit, or once the iteration or time budget runs out, stop immediately. Log `ESCALATED` in the ledger with the disproved premise, do not attempt a fourth patch, and ask the operator how to proceed.
+Pair throughput with quality counters so progress never masks decay: track `VERIFIED` slices alongside new lint suppressions, skipped tests, and revert streaks (`node scripts/garden-scan.mjs --baseline <file>` when available). After three reverted tries in a row on the same unit, any new lint suppression or weakened test added to force green checks, or once the iteration or time budget runs out, stop immediately. Log `ESCALATED` in the ledger with the disproved premise, do not attempt another patch, and ask the operator how to proceed.
 
 Run reversible local work autonomously (local edits, tests, temporary worktrees, builds, and lints). Always pause for operator approval before deploys, production database writes or migrations, force-pushes, deleting non-temporary data, or sending external messages and webhooks.
 
